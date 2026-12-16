@@ -111,13 +111,33 @@ if (port) {
   console.log(`  serving the face on port ${port}; the bridge will accept it.\n`)
 }
 
+/**
+ * GitHub Codespaces. The page is served at https://<codespace>-<port>.<domain>,
+ * so that is the origin the bridge has to accept; the page reaches the bridge
+ * through the dev server's /__bridge proxy (see vite.config.ts). There is no
+ * desktop Chrome in a codespace, so the "drive your own browser" tools are left
+ * out unless JARVIS_DISABLE says otherwise.
+ */
+const faceEnv = {}
+if (process.env.CODESPACES && process.env.CODESPACE_NAME) {
+  const domain = process.env.GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN || 'app.github.dev'
+  const facePort = port || '5173'
+  const url = `https://${process.env.CODESPACE_NAME}-${facePort}.${domain}`
+  bridgeEnv.JARVIS_ALLOWED_ORIGINS = [bridgeEnv.JARVIS_ALLOWED_ORIGINS, process.env.JARVIS_ALLOWED_ORIGINS, url]
+    .filter(Boolean)
+    .join(',')
+  if (process.env.JARVIS_DISABLE === undefined) bridgeEnv.JARVIS_DISABLE = 'browser'
+  faceEnv.VITE_BRIDGE_URL = process.env.VITE_BRIDGE_URL || '/__bridge'
+  console.log(`  Codespaces detected. Open this in Chrome once the face is ready:\n\n    ${url}\n`)
+}
+
 vendorWasm()
 
 console.log('\nJ.A.R.V.I.S. starting — the brain and the face.\n')
 run('bridge', 'node', ['bridge/server.mjs'], '36', bridgeEnv)
 // npm is a shell script on most systems; call the vite binary directly so we do
 // not need shell:true (which would break the argument handling above).
-run('face', process.execPath, ['node_modules/vite/bin/vite.js'], '35', {})
+run('face', process.execPath, ['node_modules/vite/bin/vite.js'], '35', faceEnv)
 
 console.log(
   '\nWhen it says the dev server is ready, open the URL it prints in Chrome,\n' +

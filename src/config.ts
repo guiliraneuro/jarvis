@@ -71,7 +71,18 @@ export const BACKEND: 'bridge' | 'direct' = choice(
  * `wss://` maps to `https://` on its own, which is why this is a prefix swap
  * rather than a hardcoded scheme.
  */
-export const BRIDGE_WS_URL = str(import.meta.env.VITE_BRIDGE_URL) ?? 'ws://localhost:8787'
+function bridgeUrl(raw: string | undefined): string {
+  if (!raw) return 'ws://localhost:8787'
+  // A path such as `/__bridge` means "through the dev server that served this
+  // page" — how JARVIS runs in GitHub Codespaces, where only one https address
+  // reaches the browser and Vite proxies the bridge behind it.
+  if (raw.startsWith('/') && typeof location !== 'undefined') {
+    const scheme = location.protocol === 'https:' ? 'wss' : 'ws'
+    return `${scheme}://${location.host}${raw.replace(/\/+$/, '')}`
+  }
+  return raw
+}
+export const BRIDGE_WS_URL = bridgeUrl(str(import.meta.env.VITE_BRIDGE_URL))
 export const BRIDGE_HTTP_URL = BRIDGE_WS_URL.replace(/^ws/, 'http')
 
 /**

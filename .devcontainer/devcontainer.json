@@ -1,0 +1,13 @@
+{
+  "name": "JARVIS",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:22",
+  "postCreateCommand": "npm install && npm install -g @anthropic-ai/claude-code",
+  "forwardPorts": [5173],
+  "portsAttributes": {
+    "5173": { "label": "JARVIS", "onAutoForward": "notify" },
+    "8787": { "label": "bridge (internal)", "onAutoForward": "ignore" }
+  },
+  "customizations": {
+    "codespaces": { "openFiles": ["CODESPACES.md"] }
+  }
+}
