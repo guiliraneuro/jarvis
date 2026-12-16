@@ -123,7 +123,10 @@ if (process.env.CODESPACES && process.env.CODESPACE_NAME) {
   const domain = process.env.GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN || 'app.github.dev'
   const facePort = port || '5173'
   const url = `https://${process.env.CODESPACE_NAME}-${facePort}.${domain}`
-  bridgeEnv.JARVIS_ALLOWED_ORIGINS = [bridgeEnv.JARVIS_ALLOWED_ORIGINS, process.env.JARVIS_ALLOWED_ORIGINS, url]
+  // The Codespaces port forwarder rewrites the Origin of a forwarded
+  // WebSocket handshake to https://localhost:<port>, so accept that too.
+  const forwarded = `https://localhost:${facePort}`
+  bridgeEnv.JARVIS_ALLOWED_ORIGINS = [bridgeEnv.JARVIS_ALLOWED_ORIGINS, process.env.JARVIS_ALLOWED_ORIGINS, url, forwarded]
     .filter(Boolean)
     .join(',')
   if (process.env.JARVIS_DISABLE === undefined) bridgeEnv.JARVIS_DISABLE = 'browser'
