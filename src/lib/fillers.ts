@@ -1,3 +1,60 @@
+import { IS_PT } from '../config'
+
+/**
+ * Brazilian Portuguese for every canned line, used when JARVIS_LANG is pt-BR.
+ * Same register as the English: impersonal, short, "senhor" at the end.
+ */
+const PT: Record<string, string> = {
+  'Working on it, sir.': 'Trabalhando nisso, senhor.',
+  'Compiling.': 'Compilando.',
+  'Retrieving.': 'Recuperando.',
+  'Accessing the archive.': 'Acessando o arquivo.',
+  'Cross-referencing.': 'Cruzando referências.',
+  'Running the query now.': 'Executando a consulta.',
+  'Searching.': 'Pesquisando.',
+  'Under way.': 'Em andamento.',
+  'As you wish, sir.': 'Como desejar, senhor.',
+  'Very good, sir.': 'Muito bem, senhor.',
+  'Certainly.': 'Certamente.',
+  'Understood.': 'Entendido.',
+  'Consider it done.': 'Considere feito.',
+  'Directly, sir.': 'Em seguida, senhor.',
+  'Yes, sir?': 'Sim, senhor?',
+  'Sir?': 'Senhor?',
+  'At your service, sir.': 'Às suas ordens, senhor.',
+  'Standing by.': 'Aguardando.',
+  'Awake, sir.': 'Desperto, senhor.',
+  'Assembling the footage.': 'Montando as imagens.',
+  'Rendering the sequence.': 'Renderizando a sequência.',
+  'Rendering.': 'Renderizando.',
+  'Composing it now.': 'Compondo agora.',
+  'Opening the browser.': 'Abrindo o navegador.',
+  'Navigating.': 'Navegando.',
+  'Reaching the device.': 'Acessando o aparelho.',
+  'Connecting to your phone.': 'Conectando ao seu celular.',
+  'Checking your mail.': 'Verificando seus e-mails.',
+  'Reading the inbox.': 'Lendo a caixa de entrada.',
+  'Checking your calendar.': 'Verificando sua agenda.',
+  'Consulting the diary.': 'Consultando a agenda.',
+  'Synthesising.': 'Sintetizando.',
+  'Queuing it up.': 'Colocando na fila.',
+  'Putting it on.': 'Tocando.',
+  'Adjusting it now.': 'Ajustando agora.',
+  'Seeing to it, sir.': 'Providenciando, senhor.',
+  'Checking the repository.': 'Verificando o repositório.',
+  'Consulting the tracker.': 'Consultando o gerenciador.',
+  'Running the query.': 'Executando a consulta.',
+  'Pulling the figures.': 'Levantando os números.',
+  'Consulting the record.': 'Consultando os registros.',
+  'Audio test. If you can hear this, speech output is working, sir.':
+    'Teste de áudio. Se o senhor está ouvindo isto, a fala está funcionando.',
+}
+
+/** The line in the configured language; English when no translation exists. */
+export function tr(line: string): string {
+  return IS_PT ? (PT[line] ?? line) : line
+}
+
 /**
  * Filler speech.
  *
@@ -55,11 +112,11 @@ const ATTENTION = [
 function makePicker(pool: string[]) {
   let last = -1
   return () => {
-    if (pool.length < 2) return pool[0] ?? ''
+    if (pool.length < 2) return tr(pool[0] ?? '')
     let i = last
     while (i === last) i = Math.floor(Math.random() * pool.length)
     last = i
-    return pool[i]
+    return tr(pool[i])
   }
 }
 

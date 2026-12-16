@@ -118,7 +118,13 @@ if (port) {
  * desktop Chrome in a codespace, so the "drive your own browser" tools are left
  * out unless JARVIS_DISABLE says otherwise.
  */
-const faceEnv = {}
+/**
+ * The language JARVIS hears and speaks. This fork defaults to Brazilian
+ * Portuguese; run `JARVIS_LANG=en-GB npm start` for the original English.
+ */
+const lang = process.env.JARVIS_LANG?.trim() || 'pt-BR'
+bridgeEnv.JARVIS_LANG = lang
+const faceEnv = { VITE_LANG: process.env.VITE_LANG || lang }
 if (process.env.CODESPACES && process.env.CODESPACE_NAME) {
   const domain = process.env.GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN || 'app.github.dev'
   const facePort = port || '5173'

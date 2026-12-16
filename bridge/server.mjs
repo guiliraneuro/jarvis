@@ -481,8 +481,27 @@ const PROMPT_TOOLS = `Using tools:
 - If a tool fails or isn't connected, one plain sentence saying so.
 - If you don't know, say you don't know.`
 
+/**
+ * The language JARVIS speaks (JARVIS_LANG, a BCP-47 tag). The style rules above
+ * are written in English; this tells him to carry the same register over.
+ */
+const LANG = process.env.JARVIS_LANG?.trim() || 'en-GB'
+const PROMPT_LANGUAGE = /^pt/i.test(LANG)
+  ? `LANGUAGE. Always speak Brazilian Portuguese, whatever language a tool, a page
+or a search result comes back in — translate it as you speak. The user speaks
+Portuguese too. Carry every rule above across rather than translating it word for
+word: "senhor" takes the place of "sir", in the same positions and with the same
+meaning; "Receio que" or "Infelizmente" softens bad news; "Muito bem, senhor"
+means understood. Formal "o senhor" for the user, never "você" and never "tu".
+Write numbers, dates and times as they are said in Portuguese: "oito e quinze",
+"primeiro de agosto". Keep names of products, people and places as they are.
+
+`
+  : ''
+
 const SYSTEM_PROMPT = [
   PROMPT_CORE,
+  PROMPT_LANGUAGE,
   PROMPT_BLADES,
   DISABLED.has('interface') ? '' : PROMPT_INTERFACE,
   DISABLED.has('browser') ? '' : PROMPT_BROWSER,
@@ -1099,6 +1118,7 @@ console.log(
 // at all because an extension that is simply not running is indistinguishable
 // at the tool boundary from one that is broken, and this is the one place the
 // difference can be stated before anybody asks a question that depends on it.
+console.log(`[jarvis] language ${LANG}`)
 if (DISABLED.size) console.log(`[jarvis] disabled: ${[...DISABLED].join(', ')}`)
 if (!DISABLED.has('browser')) void chromeAvailable().then((ok) => {
   console.log(

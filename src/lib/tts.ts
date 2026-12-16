@@ -5,6 +5,8 @@ import {
   TTS_ENGINE,
   KOKORO_VOICE,
   BRIDGE_HTTP_URL,
+  IS_PT,
+  LANG,
 } from '../config'
 import * as kokoro from './kokoro'
 import { caps } from './capabilities'
@@ -173,7 +175,28 @@ const VOICE_PREF_KEY = 'jarvis.voice'
  * download is free (System Settings → Accessibility → Spoken Content → System
  * Voice → Manage Voices) and once installed it appears here automatically.
  */
+/** The language prefix voices are filtered on: "pt" for pt-BR, "en" for en-GB. */
+const LANG_PREFIX = new RegExp('^' + LANG.split('-')[0], 'i')
+
+/**
+ * Portuguese ranking: Brazilian first, male names before female ones (the
+ * character is a butler), and the higher-quality variants above the compact
+ * ones. Every Portuguese voice is usable — there are only a handful installed.
+ */
+function scorePt(v: SpeechSynthesisVoice): number {
+  const n = v.name.toLowerCase()
+  let s = 50
+  if (/pt[-_]br/i.test(v.lang)) s += 40
+  if (/\b(felipe|daniel|antonio|antônio|thiago|ricardo|eddy|reed|rocko|grandpa)\b/.test(n)) s += 30
+  if (n.includes('google')) s += 15
+  if (n.includes('premium')) s += 30
+  else if (n.includes('enhanced') || n.includes('aprimorad')) s += 20
+  if (/grandma|grandpa|bubbles|jester|bells|whisper|superstar|wobble/.test(n)) s -= 200
+  return s
+}
+
 function score(v: SpeechSynthesisVoice): number {
+  if (IS_PT) return scorePt(v)
   const n = v.name.toLowerCase()
   let s = 0
 
@@ -212,7 +235,7 @@ const USABLE = 40
 export function candidateVoices(): SpeechSynthesisVoice[] {
   return speechSynthesis
     .getVoices()
-    .filter((v) => /^en/i.test(v.lang))
+    .filter((v) => LANG_PREFIX.test(v.lang))
     .map((v) => ({ v, s: score(v) }))
     .filter((x) => x.s >= USABLE)
     .sort((a, b) => b.s - a.s)
@@ -236,7 +259,7 @@ function pickVoice(): SpeechSynthesisVoice | null {
     localStorage.removeItem(VOICE_PREF_KEY)
   }
 
-  cachedVoice = candidateVoices()[0] ?? all.find((v) => /^en/i.test(v.lang)) ?? null
+  cachedVoice = candidateVoices()[0] ?? all.find((v) => LANG_PREFIX.test(v.lang)) ?? null
   return cachedVoice
 }
 
@@ -477,7 +500,7 @@ export function createSpeaker(): Speaker {
       const u = new SpeechSynthesisUtterance(text)
       const voice = pickVoice()
       if (voice) u.voice = voice
-      u.lang = voice?.lang ?? 'en-GB'
+      u.lang = voice?.lang ?? LANG
       // Deliberate, and deliberately invariant — the character's pace does not
       // change with stakes, and that steadiness is most of the effect. This
       // lands around 130 wpm, below the median for film dialogue.

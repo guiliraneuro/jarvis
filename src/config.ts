@@ -82,6 +82,14 @@ function bridgeUrl(raw: string | undefined): string {
   }
   return raw
 }
+/**
+ * The language JARVIS hears and speaks, as a BCP-47 tag (en-GB, pt-BR …).
+ * `npm start` passes JARVIS_LANG through as VITE_LANG; the bridge reads the
+ * same JARVIS_LANG to choose the language of its replies.
+ */
+export const LANG = str(import.meta.env.VITE_LANG) ?? 'en-GB'
+export const IS_PT = /^pt/i.test(LANG)
+
 export const BRIDGE_WS_URL = bridgeUrl(str(import.meta.env.VITE_BRIDGE_URL))
 export const BRIDGE_HTTP_URL = BRIDGE_WS_URL.replace(/^ws/, 'http')
 

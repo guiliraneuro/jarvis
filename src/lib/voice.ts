@@ -1,4 +1,4 @@
-import { BRIDGE_HTTP_URL } from '../config'
+import { BRIDGE_HTTP_URL, IS_PT, LANG } from '../config'
 import { getMic } from './audio'
 import { speakingNow, speakingSince } from './tts'
 import { startVad, type Vad } from './vad'
@@ -78,7 +78,7 @@ const WAKE_DEBOUNCE = 1500
  * indication why. Better a rare false wake than a name that does not answer.
  */
 const WAKE =
-  /\b(?:hey|hi|ok|okay|yo)?\s*(?:jarvis|jarvys|jervis|jarvis's|travis|jarviss|java's|jarv)\b(?!'s)/i
+  /\b(?:hey|hi|ok|okay|yo|ei|oi|olá|ô)?\s*(?:jarvis|jarvys|jervis|jarvis's|travis|jarviss|java's|jarv|járvis|jarbas|jarves|javis|jarviz|garvis)\b(?!'s)/i
 
 /** Everything after the wake phrase, which is usually the actual command. */
 function afterWake(text: string): string {
@@ -124,6 +124,10 @@ function afterWake(text: string): string {
  */
 const CONTINUES =
   /\b(and|or|but|so|because|since|if|when|while|that|which|who|whose|to|of|in|on|at|by|for|with|from|about|into|onto|over|under|between|through|the|a|an|my|your|his|her|its|our|their|is|are|was|were|be|been|do|does|did|have|has|had|can|could|would|should|will|shall|might|must|like|than|then|as|very|really|just|some|any|all|both|either|neither)$/i
+
+/** The same idea in Portuguese, for JARVIS_LANG=pt-BR. */
+const CONTINUES_PT =
+  /^(e|ou|mas|porque|porquê|pois|se|quando|enquanto|que|qual|quem|cujo|para|pra|pro|de|do|da|dos|das|em|no|na|nos|nas|num|numa|por|pelo|pela|com|sem|sobre|entre|até|o|os|as|um|uma|uns|umas|meu|minha|meus|minhas|seu|sua|teu|tua|é|são|era|foi|está|estão|tem|têm|pode|podia|vai|vou|como|mais|muito|bem|tipo)$/i
 
 /** Trailing punctuation a transcriber emits mid-thought. */
 const TRAILS = /[,;:–—-]$/
@@ -172,7 +176,7 @@ function holdFor(text: string): number {
   // An explicit terminator is the speaker telling us they are done.
   if (/[.!?]$/.test(text)) return 0
   if (TRAILS.test(text.trim())) return CONTINUE_MS
-  if (CONTINUES.test(words[words.length - 1])) return CONTINUE_MS
+  if ((IS_PT ? CONTINUES_PT : CONTINUES).test(words[words.length - 1])) return CONTINUE_MS
   // One or two words is usually the start of something, not the whole of it —
   // except for the short commands that genuinely are complete.
   if (words.length <= 2 && !OVERRIDE.test(text)) return CONTINUE_MS
@@ -257,7 +261,7 @@ function makeAssembler(h: {
 const norm = (s: string) =>
   s
     .toLowerCase()
-    .replace(/[^a-z0-9' ]+/g, ' ')
+    .replace(/[^\p{L}0-9' ]+/gu, ' ')
     .replace(/\s+/g, ' ')
     .trim()
 
@@ -267,7 +271,7 @@ const norm = (s: string) =>
  * would be the single most infuriating failure this file could have.
  */
 const OVERRIDE =
-  /\b(stop|wait|jarvis|cancel|enough|quiet|hold on|shut up|never ?mind|forget it|no)\b/i
+  /(?:^|[^\p{L}])(stop|wait|jarvis|cancel|enough|quiet|hold on|shut up|never ?mind|forget it|no|pare|espera|espere|cancela|cancele|chega|silêncio|esquece|esqueça|deixa pra lá)(?![\p{L}])/iu
 
 /**
  * Words too common to be evidence of anything.
@@ -284,7 +288,13 @@ const STOP = new Set(
     'our their what which who how why when where do does did can could would ' +
     'should will shall not no yes if then than as about into over under out up ' +
     'down one two three first second third now here there just very really got ' +
-    'get have has had say said tell me okay ok well right').split(' '),
+    'get have has had say said tell me okay ok well right ' +
+    // Portuguese, for JARVIS_LANG=pt-BR.
+    'o os as um uma uns umas e ou mas de do da dos das em no na nos nas por pelo ' +
+    'pela para pra com sem que se é são era foi ser está estão eu você ele ela nós ' +
+    'eles elas me te lhe meu minha seu sua isso isto esse essa este esta aquele ' +
+    'qual quem como quando onde porque não sim agora aqui ali só muito bem tá ' +
+    'então também já mais menos tem ter fazer diz disse fala').split(' '),
 )
 
 /**
@@ -760,7 +770,7 @@ function startBrowserVoice(h: VoiceHandlers): Voice {
     rec = new Ctor()
     rec.continuous = true
     rec.interimResults = true
-    rec.lang = 'en-GB'
+    rec.lang = LANG
     rec.onstart = () => {
       running = true
       diag.running = true

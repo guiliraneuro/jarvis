@@ -30,6 +30,18 @@ prévia de dentro do editor, porque ela bloqueia o microfone).
 
 Clique em **INITIALISE**, permita o microfone e diga **"Hey Jarvis"**.
 
+## Idioma
+
+O Jarvis ouve e responde em **português do Brasil**. Pra ativar, diga
+"Ei, Jarvis" ou "Oi, Jarvis". Pra usar em inglês, ligue com:
+
+```bash
+JARVIS_LANG=en-GB npm start
+```
+
+A voz é a do próprio Chrome em português. A do Google costuma ser feminina; se
+quiser uma voz melhor, dá pra adicionar uma chave da ElevenLabs depois.
+
 ## Observações
 
 - Pra desligar: `Ctrl + C` no terminal. O codespace desliga sozinho depois de
