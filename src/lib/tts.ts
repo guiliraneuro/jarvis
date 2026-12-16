@@ -254,12 +254,16 @@ function pickVoice(): SpeechSynthesisVoice | null {
   // if that voice is ever reinstalled.
   const saved = localStorage.getItem(VOICE_PREF_KEY)
   if (saved) {
-    const hit = all.find((v) => v.name === saved)
+    // A voice saved for another language (an English one, before switching
+    // to Portuguese) would read every line with the wrong accent.
+    const hit = all.find((v) => v.name === saved && LANG_PREFIX.test(v.lang))
     if (hit) return (cachedVoice = hit)
     localStorage.removeItem(VOICE_PREF_KEY)
   }
 
   cachedVoice = candidateVoices()[0] ?? all.find((v) => LANG_PREFIX.test(v.lang)) ?? null
+  if (cachedVoice) console.info(`[jarvis] voice ${cachedVoice.name} (${cachedVoice.lang})`)
+  else console.warn(`[jarvis] no ${LANG} voice installed — the browser will pick one`)
   return cachedVoice
 }
 
