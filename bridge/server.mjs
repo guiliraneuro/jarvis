@@ -542,7 +542,14 @@ function elevenKey() {
   }
 }
 
-const VOICE_ID = process.env.JARVIS_VOICE_ID ?? 'JBFqnCBsd6RMkjVDRZzb'
+const VOICE_ID = process.env.JARVIS_VOICE_ID?.trim() || 'JBFqnCBsd6RMkjVDRZzb'
+
+/**
+ * ISO 639-1 code ElevenLabs is told to speak and transcribe in. Without it the
+ * multilingual model guesses from the text and Scribe from the audio, and a
+ * short line ("Pois não?") is easy to guess wrong.
+ */
+const ELEVEN_LANG = LANG.split('-')[0].toLowerCase()
 
 /**
  * Where /file is permitted to read from, and how big a read may get.
@@ -947,6 +954,7 @@ const handleRequest = async (req, res) => {
             // Flash is the low-latency model — a conversation needs speed more
             // than it needs the last few percent of quality.
             model_id: 'eleven_flash_v2_5',
+            language_code: ELEVEN_LANG,
             voice_settings: {
               stability: 0.4,
               similarity_boost: 0.75,
@@ -1028,6 +1036,7 @@ const handleRequest = async (req, res) => {
             : 'webm'
       const form = new FormData()
       form.append('model_id', 'scribe_v1')
+      form.append('language_code', ELEVEN_LANG)
       form.append(
         'file',
         new Blob([Buffer.concat(chunks)], { type }),
@@ -1133,6 +1142,7 @@ console.log(
 // at the tool boundary from one that is broken, and this is the one place the
 // difference can be stated before anybody asks a question that depends on it.
 console.log(`[jarvis] language ${LANG}`)
+if (elevenKey()) console.log(`[jarvis] ElevenLabs voice ${VOICE_ID}`)
 if (DISABLED.size) console.log(`[jarvis] disabled: ${[...DISABLED].join(', ')}`)
 if (!DISABLED.has('browser')) void chromeAvailable().then((ok) => {
   console.log(
